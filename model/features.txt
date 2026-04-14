@@ -1,0 +1,12 @@
+fever
+cough
+headache
+fatigue
+body_ache
+chills
+nausea
+rash
+joint_pain
+sore_throat
+duration
+body_temp

@@ -1,0 +1,53 @@
+{
+  "reg_id": "PAT20260414121448",
+  "name": "JANA S",
+  "age": "20",
+  "gender": "Male",
+  "phone": "9875564123",
+  "fever": 1,
+  "cough": 0,
+  "headache": 0,
+  "fatigue": 0,
+  "duration": 2,
+  "disease": "Common Cold",
+  "confidence": 46.5,
+  "risk": "Low",
+  "status": "Stable",
+  "explanation": "Your symptoms suggest a mild upper respiratory infection commonly caused by rhinoviruses.",
+  "treatment": [
+    "Day 1: Rest completely. Stay warm and hydrated. Saline nasal drops.",
+    "Day 2: Warm fluids (soup, herbal tea). OTC decongestant if needed.",
+    "Day 3: Steam inhalation twice daily. Honey-lemon drink.",
+    "Day 4: Gentle walks allowed. Continue hydration.",
+    "Day 5: Vitamin C supplements. Monitor fever.",
+    "Day 6: Light exercise. Reduce decongestant if symptom-free.",
+    "Day 7: Full recovery expected. Follow up if symptoms persist."
+  ],
+  "all_diseases": {
+    "COVID-19": 0.4,
+    "Common Cold": 46.5,
+    "Dengue": 0.0,
+    "Flu": 12.8,
+    "Malaria": 10.3,
+    "Migraine": 29.5,
+    "Typhoid": 0.5
+  },
+  "billing": {
+    "consultation_fee": 500.0,
+    "medicine_cost": 250.0,
+    "total": 750.0
+  },
+  "visit_date": "14-04-2026",
+  "visit_time": "12:14 PM",
+  "timestamp": "2026-04-14T12:14:48.871542+05:30",
+  "payment": {
+    "qr_b64": "iVBORw0KGgoAAAANSUhEUgAAAXgAAAF4CAIAAADR/3XxAAAI2UlEQVR4nO3d0W1jNxBA0XWQLlRE+i8jRagO5SPfDwEB3pCjPefbeJJl7wWNHQx/Pp/PL4DSH+nTAYQG+D840QA5oQFyQgPkhAbICQ2QExogJzRATmiAnNAAOaEBckID5IQGyAkNkBMaICc0QE5ogJzQADmhAXJCA+SEBsgJDZD7c9eDXq+/fk3wfv/9a4Jdn+fT91s//8nT6+76uax+X/Xr1p9/bdfn40QD5IQGyAkNkBMaICc0QE5ogJzQAHPmaG6bW6nnFHbNg9w2TzFlrqT+vVp9/7vez/tL/7040QA5oQFyQgPkhAbICQ2QExogJzTA/DmaJ6f2oTzZNcdRz1+c2lOz+j7r559y276bVac+ZycaICc0QE5ogJzQADmhAXJCA+SEBvjeOZopdu1P2TV/Ub+fU/cQ1Z/PrtddfT/8y4kGyAkNkBMaICc0QE5ogJzQADmhAXLmaP4nt933tGtfzKmvP/X5PJm+Z6fmRAMIDTCfEw2QExogJzRATmiAnNAA3ztHM2W+oL7Hp75PavV1T933tOvrd73P2+Zi3kP+vTxxogFyQgPkhAbICQ2QExogJzRATmiA+XM09d6Q2m1zK1NM2Wtz23zKa/jP/YkTDZATGiAnNEBOaICc0AA5oQFyQgPMmaO5bR6hdmr+5bY5i1PvZ/renPdv9u/FiQbICQ2QExogJzRATmiAnNAAQgPM9/P5fLY8aMq+lSn3Lt32PnfNfZzaO3PKbe/zfWh+x59OQE5ogJzQADmhAXJCA+SEBsgJDTB/H81t8x2rz7ltDqKec7ltz85tvw+3zelM2XfjRAPkhAbICQ2QExogJzRATmiAnNAAc+Zo6vmO1dedMl9w6vOp5252uW3OZfV1f7f9O0+caICc0AA5oQFyQgPkhAbICQ2QExpg/r1OT+q5gFPzMlP2qqw+Z5fb5kdO/Vym73Va5UQD5IQGyAkNIDTAfE40QE5ogJzQAPPnaOq5idv2kkyZr5kyf7SqnkN5ctvzV5mjAcbzpxOQExogJzRATmiAnNAAOaEB5tzrdNv8xZT7m6bMy9z2Oa++7pTPc5fbfr5ONEBOaICc0AA5oQFyQgPkhAbICQ0wZx/NKaf2rdx2j1X9urft36k/t9t+f277+a5yogFyQgPkhAbICQ2QExogJzRATmiAOftops8F1Ps4bpsTWX3dU3Mru+z6fTg1n/KO54/sowHG86cTkBMaICc0QE5ogJzQADmhAXJj9tGY09n7ud12z9QUU+azntQ/9ydONEBOaICc0AA5oQFyQgPkhAbICQ0wZx/NqtX/t6////+2+4Nqp/bj1PcH7bL6/e76+veXzjc50QA5oQFyQgPkhAbICQ2QExogJzTA73ev06pT+zVOfb/13NBtn/OUz2f1Oa9D90Oder4TDZATGiAnNEBOaICc0ABCA8znRAN87z6aU3MBp+6Hum0Py6k5o12f221ff2pOZwonGiAnNEBOaICc0AA5oQFyQgPkhAbI/Xw+ny0POnXvz669HlPub5qyf2fK/VBT3s873mtT//440QA5oQFyQgPkhAbICQ2QExogJzTAnDmaXabsi7lt/uK2z/PU83f9HE/NW70vm5MyRwOM4U8nICc0QE5ogJzQADmhAXJCA8y/12nX/8/X8xGrz6nddm/RlDmOU3Mu073j78uJBsgJDZATGiAnNEBOaICc0AA5oQHm3+t0at9KPT+y6rZ5k12vu8up+7x2uW0O6H1ov88TJxogJzRATmiAnNAAOaEBckID5IQGmH+v05S5jyl7WKbPWZh7OrvX5tS/RycaICc0QE5ogJzQADmhAXJCA+SEBphzr9Nt8yCrr3vbPUdT9rns+jmuPufU/pfbPrf3kD1HTjRATmiAnNAAOaEBckID5IQGyAkNkMvvddql3nuy6tTell3PX3Vqj0w9hzJ9PmWVfTTA1/KnE5ATGiAnNEBOaICc0AA5oQHm7KNZtWs+YvoemVW37bs59Xne9n52eV22p2YXJxogJzRATmiAnNAAOaEBckID5IQGmLOP5rZ5gdv20UyZSzq1X+a2z/m2e7Le8T4m9zoB4/nTCcgJDZATGiAnNEBOaICc0ABz9tGcuofo1NxBrb7PaPX7OnUf0217VabMubwP3Yf1xIkGyAkNkBMaICc0QE5ogJzQADmhAebf63RqnqWeF7htbuLU/p1T8zWn9r/cNlc15flONEBOaICc0AA5oQFyQgPkhAbICQ0wf45myv1Eq07N6Zzah1K/n3qOY8renNdl81O7ONEAOaEBckID5IQGyAkNkBMaICc0wPfO0dT3E526v2b1/Zzav7NrzuLUPpopc0m7vC77PFc50QA5oQFyQgPkhAbICQ2QExogJzRA7ufz+fSvMsCpOZRTpuxb2eW2e69WTZ+3cqIBckID5IQGyAkNkBMaICc0QE5ogDn7aG7bf/Fk9d6iJ7ftu6mfX983dNu9S1PmYladmv9yogFyQgPkhAbICQ2QExogJzRATmiAOftoTs0FPKnnOHa9bv2c382p+Zpdz39iHw3Af/CnE5ATGiAnNEBOaICc0AA5oQHm7KNZtWufy6n7gJ7UczpT5oaenNovU7/u03NO7S16XXZPmRMNkBMaICc0QE5ogJzQADmhAXJCA3zvHM0UU+YmVu2aK9n1/Hpfz5Q9Qa9Nz9/1e7vr+3KiAXJCA+SEBsgJDZATGiAnNEBOaICcOZrDcyi75kF2Pf/UfM0up/bs1HM9r037ZU7dC+ZEA+SEBsgJDZATGiAnNEBOaICc0ADfO0dz6v/zn+yad6jnJr51vmbX+9n1/Nvuh9ql3jvzxIkGyAkNkBMaICc0QE5ogJzQADmhAXI/n89ny4PcZ3R2PmjKfUOn5olOfX3tddn7eeJEA+SEBsgJDZATGiAnNEBOaICc0ABz5mgAnjjRADmhAXJCA+SEBsgJDZATGiAnNEBOaICc0AA5oQFyQgPkhAbICQ2QExogJzRATmiAnNAAOaEBckID5IQGyAkNkBMaICc0wK/aP3lA5HwRQjgLAAAAAElFTkSuQmCC",
+    "status": "Pending",
+    "badge_class": "badge-danger",
+    "badge_emoji": "\ud83d\udd34",
+    "amount_paid": 0,
+    "change": 0,
+    "remaining": 750.0,
+    "method": "Pending"
+  }
+}

@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Analytics — MediNova AI{% endblock %}
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+  <aside class="sidebar">
+    <div class="sidebar-brand">🏥 MediNova</div>
+    <a href="{{ url_for('admin_dashboard') }}" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+    <a href="{{ url_for('analytics') }}"        class="sidebar-link active"><span class="icon">📈</span> Analytics</a>
+    <a href="{{ url_for('settings') }}"          class="sidebar-link"><span class="icon">⚙️</span> Settings</a>
+    <a href="{{ url_for('export_excel') }}"      class="sidebar-link"><span class="icon">📥</span> Export Excel</a>
+    <div style="margin-top:auto;padding-top:1rem;border-top:1px solid rgba(0,0,0,0.06)">
+      <a href="{{ url_for('landing') }}" class="sidebar-link"><span class="icon">🏠</span> Home</a>
+      <a href="{{ url_for('logout') }}"  class="sidebar-link" style="color:var(--danger)"><span class="icon">🚪</span> Logout</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="d-flex align-center justify-between flex-wrap gap-2 mb-4">
+      <div>
+        <h1>📈 Revenue Analytics</h1>
+        <p>Track daily, weekly, and monthly revenue trends.</p>
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle theme"></button>
+    </div>
+
+    <!-- View tabs -->
+    <div class="tabs" id="chartTabs">
+      <button class="tab-btn active" data-view="daily"   onclick="switchView('daily',this)">📅 Daily</button>
+      <button class="tab-btn"        data-view="weekly"  onclick="switchView('weekly',this)">📆 Weekly</button>
+      <button class="tab-btn"        data-view="monthly" onclick="switchView('monthly',this)">📋 Monthly</button>
+    </div>
+
+    <div class="grid-2 mb-4">
+      <!-- Line Chart -->
+      <div class="chart-container">
+        <h3 style="margin-bottom:1rem">📉 Revenue Trend (Line)</h3>
+        <canvas id="lineChart"></canvas>
+      </div>
+      <!-- Bar Chart -->
+      <div class="chart-container">
+        <h3 style="margin-bottom:1rem">📊 Revenue Earnings (Bar)</h3>
+        <canvas id="barChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Disease distribution -->
+    <div class="grid-2">
+      <div class="chart-container">
+        <h3 style="margin-bottom:1rem">🦠 Disease Distribution</h3>
+        <canvas id="doughnutChart"></canvas>
+      </div>
+      <div class="chart-container">
+        <h3 style="margin-bottom:1rem">📊 Revenue Summary</h3>
+        <div id="summaryTable" style="margin-top:1rem"></div>
+      </div>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+let chartData = {};
+let lineChart, barChart, doughnutChart;
+let currentView = 'daily';
+
+const COLORS = ['#1a73e8','#34a853','#fbbc05','#ea4335','#9c27b0','#00bcd4','#ff5722'];
+
+async function fetchData() {
+  const res = await fetch('/api/chart-data');
+  chartData = await res.json();
+  renderCharts(currentView);
+  renderDoughnut();
+}
+
+function getChartOptions(view) {
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const textColor = isDark ? '#e8eaed' : '#202124';
+  const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+  return {
+    responsive: true, maintainAspectRatio: true,
+    plugins: {
+      legend: { labels: { color: textColor, font: { family: 'Inter', size: 12 } } },
+      tooltip: {
+        backgroundColor: isDark ? '#252a34' : '#fff',
+        titleColor: textColor, bodyColor: textColor,
+        borderColor: '#1a73e8', borderWidth: 1,
+        callbacks: { label: ctx => ` ₹${ctx.raw.toFixed(0)}` }
+      }
+    },
+    scales: {
+      x: { ticks: { color: textColor, font: { size: 11 } }, grid: { color: gridColor } },
+      y: {
+        ticks: { color: textColor, callback: v => '₹' + v },
+        grid: { color: gridColor }
+      }
+    }
+  };
+}
+
+function renderCharts(view) {
+  const d = chartData[view] || { labels: [], values: [] };
+  const opts = getChartOptions(view);
+
+  // Line chart
+  if (lineChart) lineChart.destroy();
+  const lCtx = document.getElementById('lineChart').getContext('2d');
+  const gradient = lCtx.createLinearGradient(0, 0, 0, 280);
+  gradient.addColorStop(0, 'rgba(26,115,232,0.25)');
+  gradient.addColorStop(1, 'rgba(26,115,232,0)');
+  lineChart = new Chart(lCtx, {
+    type: 'line',
+    data: {
+      labels: d.labels,
+      datasets: [{
+        label: 'Revenue', data: d.values,
+        borderColor: '#1a73e8', backgroundColor: gradient,
+        borderWidth: 2.5, pointBackgroundColor: '#1a73e8',
+        pointRadius: 4, tension: 0.4, fill: true,
+      }]
+    },
+    options: opts
+  });
+
+  // Bar chart
+  if (barChart) barChart.destroy();
+  const bCtx = document.getElementById('barChart').getContext('2d');
+  barChart = new Chart(bCtx, {
+    type: 'bar',
+    data: {
+      labels: d.labels,
+      datasets: [{
+        label: 'Revenue', data: d.values,
+        backgroundColor: COLORS.map(c => c + 'cc'),
+        borderColor: COLORS, borderWidth: 1.5, borderRadius: 8,
+      }]
+    },
+    options: opts
+  });
+
+  // Summary table
+  const total = d.values.reduce((a,b)=>a+b,0);
+  const avg   = d.values.length ? total / d.values.length : 0;
+  const max   = d.values.length ? Math.max(...d.values) : 0;
+  document.getElementById('summaryTable').innerHTML = `
+    <div class="billing-row"><span>Total Revenue</span><span class="text-primary fw-bold">₹${total.toFixed(0)}</span></div>
+    <div class="billing-row"><span>Average per ${view.slice(0,-2)||view}</span><span>₹${avg.toFixed(0)}</span></div>
+    <div class="billing-row"><span>Peak Revenue</span><span class="text-success fw-bold">₹${max.toFixed(0)}</span></div>
+    <div class="billing-row"><span>Data Points</span><span>${d.labels.length}</span></div>
+  `;
+}
+
+function renderDoughnut() {
+  // Disease data injected server-side via Jinja2
+  const diseaseData = {{ disease_data|tojson }};
+  if (doughnutChart) doughnutChart.destroy();
+  const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+  const textColor = isDark ? '#e8eaed' : '#202124';
+  doughnutChart = new Chart(document.getElementById('doughnutChart'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(diseaseData),
+      datasets: [{
+        data: Object.values(diseaseData),
+        backgroundColor: COLORS,
+        borderColor: isDark ? '#252a34' : '#fff',
+        borderWidth: 3,
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: { color: textColor, font: { family: 'Inter', size: 11 }, padding: 16 }
+        }
+      },
+      cutout: '65%',
+    }
+  });
+}
+
+function switchView(view, btn) {
+  currentView = view;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderCharts(view);
+}
+
+fetchData();
+</script>
+{% endblock %}

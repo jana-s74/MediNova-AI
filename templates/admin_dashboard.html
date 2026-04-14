@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — MediNova AI{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<div class="admin-layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">🏥 MediNova</div>
+    <a href="{{ url_for('admin_dashboard') }}"  class="sidebar-link {% if request.endpoint=='admin_dashboard' %}active{% endif %}"><span class="icon">📊</span> Dashboard</a>
+    <a href="{{ url_for('analytics') }}"         class="sidebar-link {% if request.endpoint=='analytics' %}active{% endif %}"><span class="icon">📈</span> Analytics</a>
+    <a href="{{ url_for('settings') }}"           class="sidebar-link {% if request.endpoint=='settings' %}active{% endif %}"><span class="icon">⚙️</span> Settings</a>
+    <a href="{{ url_for('export_excel') }}"       class="sidebar-link"><span class="icon">📥</span> Export Excel</a>
+    <a href="{{ url_for('privacy') }}"            class="sidebar-link"><span class="icon">🔒</span> Privacy</a>
+    <div style="margin-top:auto;padding-top:1rem;border-top:1px solid rgba(0,0,0,0.06)">
+      <a href="{{ url_for('landing') }}"  class="sidebar-link"><span class="icon">🏠</span> Home</a>
+      <a href="{{ url_for('logout') }}"   class="sidebar-link" style="color:var(--danger)"><span class="icon">🚪</span> Logout</a>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <!-- Flash -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">
+          <span>{{ msg }}</span>
+          <button class="close-btn" onclick="this.parentElement.remove()">✕</button>
+        </div>
+      {% endfor %}{% endif %}
+    {% endwith %}
+
+    <!-- Header -->
+    <div class="d-flex align-center justify-between flex-wrap gap-2 mb-4">
+      <div>
+        <h1>Admin Dashboard</h1>
+        <p>Welcome, <strong>{{ session.admin_username }}</strong> &nbsp;|&nbsp; {{ now().strftime('%d %b %Y, %I:%M %p') }} IST</p>
+      </div>
+      <div class="d-flex gap-1">
+        <a href="{{ url_for('new_patient') }}" class="btn btn-primary btn-sm">➕ New Patient</a>
+        <button class="theme-toggle" id="themeToggle" title="Toggle theme" aria-label="Toggle theme"></button>
+      </div>
+    </div>
+
+    <!-- High-risk alerts -->
+    {% if high_risk_patients %}
+    <div class="alert alert-danger mb-3">
+      🚨 <strong>{{ high_risk_patients|length }} high-risk patient(s) detected!</strong>
+      {% for p in high_risk_patients[:3] %}
+        <a href="{{ url_for('admin_patient_detail', reg_id=p.reg_id) }}" class="badge badge-danger" style="margin-left:0.5rem">{{ p.name }}</a>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if pending_payments %}
+    <div class="alert alert-warning mb-3">
+      ⚠️ <strong>{{ pending_payments|length }} payment(s) pending or partial:</strong>
+      {% for p in pending_payments[:4] %}
+        <span class="badge badge-warning" style="margin-left:0.4rem">{{ p.reg_id }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Stats -->
+    <div class="stat-grid mb-4">
+      <div class="stat-card blue">
+        <div class="stat-icon">👥</div>
+        <div class="stat-value">{{ total }}</div>
+        <div class="stat-label">Total Patients</div>
+      </div>
+      <div class="stat-card green">
+        <div class="stat-icon">💰</div>
+        <div class="stat-value">₹{{ "%.0f"|format(revenue) }}</div>
+        <div class="stat-label">Total Revenue</div>
+      </div>
+      <div class="stat-card yellow">
+        <div class="stat-icon">🦠</div>
+        <div class="stat-value" style="font-size:1.2rem">{{ top_disease }}</div>
+        <div class="stat-label">Most Common Disease</div>
+      </div>
+      <div class="stat-card red">
+        <div class="stat-icon">🚨</div>
+        <div class="stat-value">{{ high_risk_patients|length }}</div>
+        <div class="stat-label">High-Risk Patients</div>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <form method="GET" class="filter-bar mb-3">
+      <div class="form-group">
+        <label class="form-label">Filter by Disease</label>
+        <select name="disease" class="form-control">
+          <option value="">All Diseases</option>
+          {% for d in disease_list %}
+          <option value="{{ d }}" {% if filter_disease==d %}selected{% endif %}>{{ d }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Filter by Date</label>
+        <input type="text" name="date" class="form-control" placeholder="DD-MM-YYYY" value="{{ filter_date }}">
+      </div>
+      <div class="form-group">
+        <label class="form-label">💳 Payment Status</label>
+        <select name="payment_status" class="form-control">
+          <option value="">All Payments</option>
+          <option value="Completed" {% if filter_payment=='Completed' %}selected{% endif %}>✅ Completed</option>
+          <option value="Partial"   {% if filter_payment=='Partial'   %}selected{% endif %}>🟡 Partial</option>
+          <option value="Pending"   {% if filter_payment=='Pending'   %}selected{% endif %}>🔴 Pending</option>
+        </select>
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:flex-end">
+        <button type="submit" class="btn btn-primary btn-sm">🔍 Filter</button>
+        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-sm">Clear</a>
+      </div>
+    </form>
+
+    <!-- Search by RegID -->
+    <form method="GET" action="{{ url_for('admin_dashboard') }}" class="d-flex gap-1 mb-3" style="max-width:500px">
+      <input type="search" name="reg_search" class="form-control"
+        placeholder="🔎 Search by Register ID (e.g. PAT20260414…)" id="regSearch">
+      <button type="button" class="btn btn-sm" onclick="searchRegId()">Search</button>
+      <a href="{{ url_for('export_excel') }}" class="btn btn-success btn-sm" title="Download Excel">📥 Excel</a>
+    </form>
+
+    <!-- Patient Table -->
+    <div class="table-wrap mb-4">
+      <table>
+        <thead>
+          <tr>
+            <th>RegID</th><th>Name</th><th>Age</th><th>Disease</th>
+            <th>Risk</th><th>Status</th><th>Charges</th>
+            <th>💳 Payment</th><th>Paid</th><th>Date</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if patients %}
+            {% for p in patients %}
+            <tr>
+              <td><code style="font-size:0.75rem;color:var(--primary)">{{ p.reg_id }}</code></td>
+              <td><strong>{{ p.name }}</strong></td>
+              <td>{{ p.age }}</td>
+              <td>{{ p.disease }}</td>
+              <td>
+                {% if p.risk=='Low' %}<span class="badge badge-success">🟢 Low</span>
+                {% elif p.risk=='Moderate' %}<span class="badge badge-warning">🟡 Moderate</span>
+                {% else %}<span class="badge badge-danger">🔴 High</span>{% endif %}
+              </td>
+              <td>
+                {% if p.status=='Stable' %}<span class="badge badge-success">Stable</span>
+                {% elif p.status=='Moderate' %}<span class="badge badge-warning">Moderate</span>
+                {% else %}<span class="badge badge-danger">Critical</span>{% endif %}
+              </td>
+              <td><strong>₹{{ "%.0f"|format(p.billing.total) }}</strong></td>
+              <td>
+                {% set ps = p.get('payment',{}).get('status','Pending') %}
+                {% if ps=='Completed' %}<span class="badge badge-success">✅ Paid</span>
+                {% elif ps=='Partial' %}<span class="badge badge-warning">🟡 Partial</span>
+                {% else %}<span class="badge badge-danger">🔴 Pending</span>{% endif %}
+              </td>
+              <td style="font-size:0.82rem">₹{{ "%.0f"|format(p.get('payment',{}).get('amount_paid',0)) }}</td>
+              <td>{{ p.visit_date }}</td>
+              <td>
+                <a href="{{ url_for('admin_patient_detail', reg_id=p.reg_id) }}" class="btn btn-sm btn-icon" title="View">👁️</a>
+                <a href="{{ url_for('download_report', reg_id=p.reg_id) }}" class="btn btn-sm btn-icon" title="PDF">📄</a>
+                <a href="{{ url_for('admin_edit_patient', reg_id=p.reg_id) }}" class="btn btn-sm btn-icon" title="Edit Patient" style="background:var(--primary);color:#fff">✏️</a>
+                {% if p.get('payment',{}).get('method')=='QR' and p.get('payment',{}).get('verified')==False %}
+                <form method="POST" action="{{ url_for('admin_verify_payment', reg_id=p.reg_id) }}" style="display:inline">
+                  <button type="submit" class="btn btn-sm" style="background:var(--secondary);color:#fff" title="Verify QR Payment">✅ Verify</button>
+                </form>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          {% else %}
+          <tr><td colspan="10" style="text-align:center;padding:2rem;color:var(--text-sub)">No patients found matching the filter.</td></tr>
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function searchRegId() {
+  const val = document.getElementById('regSearch').value.trim().toUpperCase();
+  if (val) window.location.href = '/admin/patient/' + val;
+}
+document.getElementById('regSearch').addEventListener('keypress', function(e) {
+  if (e.key === 'Enter') searchRegId();
+});
+</script>
+{% endblock %}

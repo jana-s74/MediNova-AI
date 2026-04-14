@@ -1,0 +1,57 @@
+{
+  "reg_id": "PAT20260414135718",
+  "name": "SANGEETHA",
+  "age": "14",
+  "gender": "Female",
+  "phone_hash": "SHA256:6e2806eb216636f68f935c31f5984a450fb040a75a716f5bd4ecd2449c7da6dc",
+  "phone_masked": "987*****10",
+  "fever": 1,
+  "cough": 0,
+  "headache": 0,
+  "fatigue": 0,
+  "duration": 1,
+  "disease": "Common Cold",
+  "confidence": 49.0,
+  "risk": "Low",
+  "status": "Stable",
+  "explanation": "Your symptoms suggest a mild upper respiratory infection commonly caused by rhinoviruses.",
+  "treatment": [
+    "Day 1: Rest completely. Stay warm and hydrated. Saline nasal drops.",
+    "Day 2: Warm fluids (soup, herbal tea). OTC decongestant if needed.",
+    "Day 3: Steam inhalation twice daily. Honey-lemon drink.",
+    "Day 4: Gentle walks allowed. Continue hydration.",
+    "Day 5: Vitamin C supplements. Monitor fever.",
+    "Day 6: Light exercise. Reduce decongestant if symptom-free.",
+    "Day 7: Full recovery expected. Follow up if symptoms persist."
+  ],
+  "all_diseases": {
+    "COVID-19": 0.4,
+    "Common Cold": 49.0,
+    "Dengue": 0.0,
+    "Flu": 12.8,
+    "Malaria": 10.3,
+    "Migraine": 27.0,
+    "Typhoid": 0.5
+  },
+  "billing": {
+    "consultation_fee": 500.0,
+    "medicine_cost": 250.0,
+    "total": 750.0
+  },
+  "payment": {
+    "status": "Completed",
+    "badge_class": "badge-success",
+    "badge_emoji": "\u2705",
+    "amount_paid": 1000.0,
+    "change": 250.0,
+    "remaining": 0.0,
+    "balance": 250.0,
+    "method": "Cash",
+    "transaction_id": "TXN-30C69A04",
+    "qr_b64": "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",
+    "verified": true
+  },
+  "visit_date": "14-04-2026",
+  "visit_time": "01:57 PM",
+  "timestamp": "2026-04-14T13:57:18.334526+05:30"
+}

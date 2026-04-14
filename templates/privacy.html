@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy — MediNova AI{% endblock %}
+
+{% block content %}
+<div class="container page-wrapper" style="max-width:760px;margin:0 auto">
+  <div class="section-header animate-in">
+    <h1>🔒 Privacy Policy</h1>
+    <p>Last updated: April 2026 &nbsp;|&nbsp; MediNova AI Healthcare System</p>
+  </div>
+
+  {% set sections = [
+    ('📋 Data Collection', 'We collect patient information including name, age, gender, phone number, and described symptoms for the purpose of AI-powered disease analysis and healthcare record management. This information is entered voluntarily by the patient or authorized clinic staff.'),
+    ('🛡️ Data Protection', 'All patient data is stored securely on local servers. Individual patient records are maintained in encrypted JSON files and a structured Excel database. Access to admin features is protected by hashed password authentication using the Werkzeug security library. No patient data is transmitted to external servers.'),
+    ('👥 Data Sharing', 'We do not share, sell, or disclose patient information to any third parties. Patient data is used solely for generating diagnosis reports, treatment plans, and billing summaries within the MediNova AI platform.'),
+    ('🤖 AI & ML Disclaimer', 'The disease prediction feature uses a machine learning model trained on synthetic data. Predictions are probabilistic and should NOT be used as a substitute for professional medical diagnosis. Always consult a licensed healthcare provider for actual medical decisions.'),
+    ('📄 Report Generation', 'Patient reports are generated locally using the ReportLab library and are made available exclusively to the registered patient and authorized administrators. Reports contain diagnosis, treatment plans, and billing information.'),
+    ('🍪 Cookies & Sessions', 'MediNova AI uses session cookies exclusively for maintaining admin login state. No tracking cookies or analytics cookies from third parties are used.'),
+    ('📝 Data Retention', 'Patient records are retained indefinitely for clinic reference purposes unless manually deleted by an administrator. Patients may request deletion of their records by contacting the clinic administration.'),
+    ('⚠️ Educational Disclaimer', 'This system is developed for educational and demonstration purposes only. It is not a certified medical device and should not be used for actual clinical diagnosis or treatment decisions in a real healthcare setting.'),
+  ] %}
+
+  {% for title, content in sections %}
+  <div class="card mb-3 animate-in">
+    <h3 style="margin-bottom:0.75rem">{{ title }}</h3>
+    <p style="font-size:0.92rem;line-height:1.7">{{ content }}</p>
+  </div>
+  {% endfor %}
+
+  <div class="card-inset mt-4" style="text-align:center;font-size:0.85rem;color:var(--text-sub)">
+    By using MediNova AI, you agree to this Privacy Policy. For questions, contact your clinic administrator.
+  </div>
+
+  <div style="text-align:center;margin-top:2rem">
+    <a href="{{ url_for('landing') }}" class="btn btn-primary btn-sm">← Back to Home</a>
+  </div>
+</div>
+{% endblock %}

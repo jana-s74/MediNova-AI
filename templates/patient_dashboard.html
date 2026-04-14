@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+{% block title %}Patient Dashboard — {{ patient.name }} — MediNova AI{% endblock %}
+
+{% block content %}
+<div class="container page-wrapper">
+
+  {% if high_risk %}
+  <div class="high-risk-banner animate-in">
+    <span style="font-size:1.5rem">🚨</span>
+    <div>
+      <strong style="color:var(--danger)">High-Risk Patient Alert</strong>
+      <p style="font-size:0.85rem;color:var(--danger);margin-top:0.25rem">
+        Confidence {{ patient.confidence }}% — {{ patient.disease }} detected. Immediate medical attention recommended.
+      </p>
+    </div>
+  </div>
+  {% endif %}
+
+  {% set pmt = patient.get('payment', {}) %}
+  {% if pmt and pmt.get('status') in ('Pending', 'Partial') %}
+  <div class="alert alert-warning mb-3 animate-in">
+    ⚠️ <strong>Payment {{ pmt.status }}</strong> for patient <strong>{{ patient.reg_id }}</strong> —
+    {% if pmt.status == 'Partial' %}
+      ₹{{ "%.2f"|format(pmt.remaining) }} balance remaining.
+    {% else %}
+      Full payment of ₹{{ "%.2f"|format(patient.billing.total) }} is due.
+    {% endif %}
+  </div>
+  {% endif %}
+
+  <!-- Header -->
+  <div class="d-flex align-center justify-between flex-wrap gap-2 mb-4 animate-in">
+    <div>
+      <h1>👤 {{ patient.name }}</h1>
+      <p>Register ID: <strong style="font-family:monospace;color:var(--primary)">{{ patient.reg_id }}</strong>
+        &nbsp;|&nbsp; 📅 {{ patient.visit_date }} &nbsp;|&nbsp; 🕐 {{ patient.visit_time }}
+        &nbsp;|&nbsp;
+        {% if patient.status == 'Stable' %}<span class="badge badge-success">🟢 Stable</span>
+        {% elif patient.status == 'Moderate' %}<span class="badge badge-warning">🟡 Moderate</span>
+        {% else %}<span class="badge badge-danger">🔴 Critical</span>{% endif %}
+      </p>
+    </div>
+    <div class="d-flex gap-1 flex-wrap">
+      <a href="{{ url_for('download_report', reg_id=patient.reg_id) }}" class="btn btn-primary btn-sm">
+        📄 Download PDF
+      </a>
+      <!-- WhatsApp Share — always enabled -->
+      {% set phone_for_wa = raw_phone|replace(' ','') if raw_phone else '' %}
+      {% set wa_msg = "Hello " ~ patient.name ~ ",%0A%0AYour MediNova AI medical report is ready.%0A%0A" ~ "🏥 *MediNova AI Report*%0A" ~ "📋 Register ID: " ~ patient.reg_id ~ "%0A" ~ "🦠 Disease: " ~ patient.disease ~ "%0A" ~ "💊 Risk: " ~ patient.risk ~ "%0A" ~ "💳 Total Bill: INR " ~ patient.billing.total ~ "%0A" ~ "💰 Payment: " ~ patient.get('payment',{}).get('status','Pending') ~ "%0A" ~ "📅 Date: " ~ patient.visit_date ~ "%0A%0A" ~ "📄 Download PDF: http://127.0.0.1:5000/patient/" ~ patient.reg_id ~ "/report%0A%0AThank you for choosing MediNova AI! 🏥" %}
+      {% if phone_for_wa %}
+      <a href="https://wa.me/91{{ phone_for_wa }}?text={{ wa_msg }}"
+         target="_blank" rel="noopener"
+         class="btn btn-success btn-sm" title="Send bill directly to patient on WhatsApp">
+        💬 Share via WhatsApp
+      </a>
+      {% else %}
+      <a href="https://wa.me/?text={{ wa_msg }}"
+         target="_blank" rel="noopener"
+         class="btn btn-success btn-sm" title="Share bill on WhatsApp (choose contact)">
+        💬 Share via WhatsApp
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Diagnosis Card -->
+  <div class="diagnosis-card mb-3 animate-in">
+    <div class="d-flex align-center justify-between flex-wrap gap-2">
+      <div>
+        <p style="color:rgba(255,255,255,0.75);font-size:0.85rem;margin-bottom:0.25rem">AI Predicted Disease</p>
+        <h2>{{ patient.disease }}</h2>
+      </div>
+      <div style="text-align:right">
+        <p style="color:rgba(255,255,255,0.75);font-size:0.85rem">Risk Level</p>
+        <strong style="font-size:1.2rem">
+          {% if patient.risk=='Low' %}🟢 Low
+          {% elif patient.risk=='Moderate' %}🟡 Moderate
+          {% else %}🔴 High{% endif %}
+        </strong>
+      </div>
+    </div>
+    <div style="margin-top:1.25rem">
+      <div style="display:flex;justify-content:space-between;color:rgba(255,255,255,0.85);font-size:0.88rem;margin-bottom:0.4rem">
+        <span>Confidence Score</span><strong>{{ patient.confidence }}%</strong>
+      </div>
+      <div class="confidence-bar-wrap">
+        <div class="confidence-bar" id="confBar" style="width:0%" data-target="{{ patient.confidence }}"></div>
+      </div>
+    </div>
+    <div style="margin-top:1rem;padding:0.85rem;background:rgba(255,255,255,0.12);border-radius:var(--r-sm)">
+      <p style="color:rgba(255,255,255,0.9);font-size:0.88rem">💡 {{ patient.explanation }}</p>
+    </div>
+  </div>
+
+  <div class="grid-2 mb-3">
+    <!-- Patient Info -->
+    <div class="card animate-in">
+      <h3 style="margin-bottom:1rem">👤 Patient Details</h3>
+      {% set info = [('Name', patient.name),('Age', patient.age|string ~ ' years'),('Gender', patient.gender),('Phone', patient.phone_masked or '***'),('Duration', patient.duration|string ~ ' day(s)')] %}
+      {% for label, value in info %}
+      <div class="billing-row">
+        <span class="text-muted" style="font-size:0.85rem">{{ label }}</span>
+        <span style="font-weight:500">{{ value }}</span>
+      </div>
+      {% endfor %}
+      <div class="billing-row">
+        <span class="text-muted" style="font-size:0.85rem">Symptoms</span>
+        <div style="display:flex;gap:0.4rem;flex-wrap:wrap">
+          {% if patient.fever %}<span class="badge badge-danger">🌡️ Fever</span>{% endif %}
+          {% if patient.cough %}<span class="badge badge-primary">😷 Cough</span>{% endif %}
+          {% if patient.headache %}<span class="badge badge-warning">🤕 Headache</span>{% endif %}
+          {% if patient.fatigue %}<span class="badge badge-info">😴 Fatigue</span>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Billing Card -->
+    <div class="card animate-in">
+      <h3 style="margin-bottom:1rem">💳 Billing Summary</h3>
+      <div class="billing-row"><span>Consultation Fee</span><span>₹ {{ "%.2f"|format(patient.billing.consultation_fee) }}</span></div>
+      <div class="billing-row"><span>Medicine Cost</span><span>₹ {{ "%.2f"|format(patient.billing.medicine_cost) }}</span></div>
+      <div class="billing-row">
+        <span class="fw-bold">Total Charges</span>
+        <span class="billing-total" style="font-size:1.2rem;font-weight:800">₹ {{ "%.2f"|format(patient.billing.total) }}</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Payment Status -->
+      {% if pmt %}
+      <div class="billing-row">
+        <span>Payment Method</span>
+        <span>
+          {% if pmt.method == 'QR' %}📱 UPI / QR
+          {% elif pmt.method == 'Cash' %}💵 Cash
+          {% else %}⏳ Not Paid{% endif %}
+        </span>
+      </div>
+      <div class="billing-row">
+        <span>Amount Paid</span>
+        <span class="text-primary fw-bold">₹ {{ "%.2f"|format(pmt.amount_paid) }}</span>
+      </div>
+      {% if pmt.status == 'Completed' and pmt.change > 0 %}
+      <div class="billing-row"><span>Change Returned</span><span class="text-success fw-bold">₹ {{ "%.2f"|format(pmt.change) }}</span></div>
+      {% elif pmt.status in ('Pending','Partial') and pmt.remaining > 0 %}
+      <div class="billing-row"><span>Balance Due</span><span style="color:var(--danger);font-weight:700">₹ {{ "%.2f"|format(pmt.remaining) }}</span></div>
+      {% endif %}
+      {% if pmt.get('transaction_id') %}
+      <div class="billing-row"><span>Transaction ID</span><code style="font-size:0.8rem;color:var(--primary)">{{ pmt.transaction_id }}</code></div>
+      {% endif %}
+      {% if pmt.get('verified') == False and pmt.get('method') == 'QR' %}
+      <div class="billing-row">
+        <span>Verification</span>
+        <span class="badge badge-warning">⏳ Awaiting Admin</span>
+      </div>
+      {% elif pmt.get('verified') %}
+      <div class="billing-row"><span>Verification</span><span class="badge badge-success">✅ Verified</span></div>
+      {% endif %}
+      <div class="billing-row">
+        <span>Payment Status</span>
+        <span class="badge {{ pmt.badge_class }}">{{ pmt.badge_emoji }} {{ pmt.status }}</span>
+      </div>
+      {% else %}
+      <div class="card-inset" style="font-size:0.82rem;text-align:center;color:var(--text-sub)">No payment recorded yet.</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Payment Panel (QR + Cash) -->
+  <div class="card mb-3 animate-in" id="paymentPanel">
+    <h3 style="margin-bottom:1.25rem">💳 Make Payment</h3>
+
+    <!-- Method Toggle -->
+    <div class="tabs" style="max-width:340px;margin-bottom:1.5rem" id="payTabs">
+      <button class="tab-btn active" id="tabQR"   onclick="switchPayTab('QR')">📱 Pay via UPI/QR</button>
+      <button class="tab-btn"        id="tabCash" onclick="switchPayTab('Cash')">💵 Pay via Cash</button>
+    </div>
+
+    <div class="grid-2">
+      <!-- QR Panel -->
+      <div id="qrPanel">
+        {% if pmt and pmt.get('qr_b64') %}
+        <div class="card" style="text-align:center;padding:1.5rem;box-shadow:var(--neu-shadow)">
+          <p style="font-size:0.82rem;margin-bottom:0.75rem;color:var(--text-sub)">Scan with any UPI app to pay</p>
+          <img src="data:image/png;base64,{{ pmt.qr_b64 }}"
+               alt="UPI QR Code"
+               style="width:200px;height:200px;border-radius:var(--r-sm);box-shadow:var(--neu-shadow-sm)" />
+          <p style="margin-top:0.75rem;font-size:0.8rem;color:var(--text-sub)">
+            Amount: <strong class="text-primary">₹{{ "%.2f"|format(patient.billing.total) }}</strong><br>
+            Ref: <code>{{ patient.reg_id }}</code>
+          </p>
+          {% if pay_settings and pay_settings.upi_id %}
+          <p style="font-size:0.78rem;color:var(--text-sub);margin-top:0.4rem">UPI ID: <strong>{{ pay_settings.upi_id }}</strong></p>
+          {% endif %}
+        </div>
+        {% else %}
+        <div class="card-inset" style="text-align:center;padding:2rem;color:var(--text-sub)">
+          <div style="font-size:2rem;margin-bottom:0.5rem">📵</div>
+          QR payment is disabled. Enable it in <a href="{{ url_for('settings') }}">Settings</a>.
+        </div>
+        {% endif %}
+
+        <!-- Confirm QR Payment -->
+        <form method="POST" action="{{ url_for('process_payment', reg_id=patient.reg_id) }}" class="mt-3" id="qrPayForm">
+          <input type="hidden" name="method" value="QR">
+          <div class="form-group">
+            <label class="form-label">Confirm Amount Paid (₹)</label>
+            <input type="number" name="amount_paid" class="form-control" value="{{ patient.billing.total }}"
+                   step="0.01" min="0" required id="qrAmountInput">
+          </div>
+          <div class="form-group">
+            <label class="form-label">UPI Transaction ID <span style="color:var(--text-sub);font-size:0.8rem">(from your UPI app)</span></label>
+            <input type="text" name="transaction_id" class="form-control"
+                   placeholder="e.g. 407368543421" maxlength="30"
+                   style="font-family:monospace;text-transform:uppercase">
+            <small style="color:var(--text-sub);font-size:0.78rem">💡 Enter the 12-digit UTR / Transaction ID from your UPI app. Payment will be held for admin verification.</small>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%">📤 Submit QR Payment</button>
+        </form>
+      </div>
+
+      <!-- Cash Panel -->
+      <div id="cashPanel" style="display:none">
+        <div class="card" style="padding:1.5rem">
+          <div style="text-align:center;font-size:3rem;margin-bottom:1rem" class="float-anim">💵</div>
+          <div class="billing-row"><span>Total Due</span><strong class="text-primary" style="font-size:1.2rem">₹{{ "%.2f"|format(patient.billing.total) }}</strong></div>
+          <div class="divider"></div>
+          <div class="form-group mt-2">
+            <label class="form-label" for="cashPaid">Amount Tendered (₹)</label>
+            <input type="number" id="cashPaid" class="form-control" placeholder="e.g. 600"
+                   step="0.01" min="0" oninput="calcChange(this.value)">
+          </div>
+          <div class="card-inset mt-2" id="changeBox" style="display:none">
+            <div class="billing-row"><span>Amount Paid</span><span id="dispPaid" class="text-primary fw-bold">₹0</span></div>
+            <div class="billing-row"><span id="changeLabel">Change</span><span id="dispChange" class="fw-bold">₹0</span></div>
+            <div class="billing-row">
+              <span>Status</span>
+              <span id="dispStatus" class="badge">—</span>
+            </div>
+          </div>
+        </div>
+
+        <form method="POST" action="{{ url_for('process_payment', reg_id=patient.reg_id) }}" class="mt-3" id="cashPayForm">
+          <input type="hidden" name="method" value="Cash">
+          <input type="hidden" name="amount_paid" id="cashHiddenAmount" value="0">
+          <button type="submit" class="btn btn-success" style="width:100%" onclick="setCashAmount()">💵 Record Cash Payment</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Disease Probability -->
+  {% if patient.all_diseases %}
+  <div class="card mb-3 animate-in">
+    <h3 style="margin-bottom:1.25rem">📊 Disease Probability Analysis</h3>
+    <div style="columns:2;column-gap:2rem">
+      {% for disease, prob in patient.all_diseases.items()|sort(attribute=1, reverse=True) %}
+      <div class="prob-bar-item" style="break-inside:avoid">
+        <div class="prob-bar-label"><span>{{ disease }}</span><strong>{{ prob }}%</strong></div>
+        <div class="prob-bar-track"><div class="prob-bar-fill" data-width="{{ prob }}" style="width:0%"></div></div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- 7-Day Treatment Plan -->
+  <div class="card animate-in">
+    <h3 style="margin-bottom:1.25rem">💊 7-Day Treatment Plan — {{ patient.disease }}</h3>
+    <div class="treatment-grid">
+      {% for day in patient.treatment %}
+      <div class="day-card">
+        <div class="day-num">Day {{ loop.index }}</div>
+        <p>{{ day }}</p>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="card-inset mt-3" style="font-size:0.82rem;color:var(--text-sub)">
+      ⚠️ Follow the treatment plan as guided. Consult your doctor before changing any medication.
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const totalBill = {{ patient.billing.total }};
+
+// Animate confidence bar
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    const bar = document.getElementById('confBar');
+    if(bar) bar.style.width = bar.dataset.target + '%';
+  }, 300);
+  document.querySelectorAll('.prob-bar-fill').forEach(b => {
+    setTimeout(() => { b.style.width = b.dataset.width + '%'; }, 600);
+  });
+});
+
+// Payment tab switcher
+function switchPayTab(mode) {
+  const qrPanel   = document.getElementById('qrPanel');
+  const cashPanel = document.getElementById('cashPanel');
+  const tabQR     = document.getElementById('tabQR');
+  const tabCash   = document.getElementById('tabCash');
+  if (mode === 'QR') {
+    qrPanel.style.display   = '';
+    cashPanel.style.display = 'none';
+    tabQR.classList.add('active');
+    tabCash.classList.remove('active');
+  } else {
+    qrPanel.style.display   = 'none';
+    cashPanel.style.display = '';
+    tabCash.classList.add('active');
+    tabQR.classList.remove('active');
+  }
+}
+
+// Cash change calculator
+function calcChange(paid) {
+  const p = parseFloat(paid) || 0;
+  const box = document.getElementById('changeBox');
+  if (p <= 0) { box.style.display = 'none'; return; }
+  box.style.display = '';
+
+  document.getElementById('dispPaid').textContent = 'Rs.' + p.toFixed(2);
+  const diff = p - totalBill;
+  const dispChange  = document.getElementById('dispChange');
+  const dispStatus  = document.getElementById('dispStatus');
+  const changeLabel = document.getElementById('changeLabel');
+
+  if (p >= totalBill) {
+    dispChange.textContent  = 'Rs.' + diff.toFixed(2);
+    dispChange.style.color  = 'var(--secondary)';
+    changeLabel.textContent = 'Change to Return';
+    dispStatus.textContent  = 'Completed';
+    dispStatus.className    = 'badge badge-success';
+  } else {
+    dispChange.textContent  = 'Rs.' + Math.abs(diff).toFixed(2);
+    dispChange.style.color  = 'var(--danger)';
+    changeLabel.textContent = 'Balance Due';
+    dispStatus.textContent  = p > 0 ? 'Partial' : 'Pending';
+    dispStatus.className    = 'badge badge-' + (p > 0 ? 'warning' : 'danger');
+  }
+}
+
+function setCashAmount() {
+  const v = document.getElementById('cashPaid').value;
+  document.getElementById('cashHiddenAmount').value = v || 0;
+}
+</script>
+{% endblock %}

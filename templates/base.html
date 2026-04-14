@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}MediNova AI{% endblock %}</title>
+  <meta name="description" content="{% block meta_desc %}AI-Powered Healthcare Management System — Disease prediction, treatment planning, and analytics.{% endblock %}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <!-- Background orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  {% block navbar %}
+  <nav class="navbar">
+    <a href="{{ url_for('landing') }}" class="navbar-brand">
+      🏥 <span>MediNova</span><span style="color:var(--primary)"> AI</span>
+    </a>
+    <div class="nav-links">
+      <a href="{{ url_for('landing') }}" {% if request.endpoint=='landing' %}class="active"{% endif %}>Home</a>
+      <a href="{{ url_for('new_patient') }}" {% if request.endpoint=='new_patient' %}class="active"{% endif %}>New Patient</a>
+      <a href="{{ url_for('existing_patient') }}" {% if request.endpoint=='existing_patient' %}class="active"{% endif %}>My Records</a>
+      {% if session.get('admin_logged_in') %}
+      <a href="{{ url_for('admin_dashboard') }}" {% if 'admin' in request.endpoint %}class="active"{% endif %}>Admin</a>
+      <a href="{{ url_for('logout') }}" class="btn btn-sm" style="color:var(--danger)">Logout</a>
+      {% else %}
+      <a href="{{ url_for('login') }}" {% if request.endpoint=='login' %}class="active"{% endif %}>Admin</a>
+      {% endif %}
+      <a href="{{ url_for('privacy') }}">Privacy</a>
+      <button class="theme-toggle" id="themeToggle" title="Toggle Dark Mode" aria-label="Toggle theme"></button>
+    </div>
+  </nav>
+  {% endblock %}
+
+  <!-- Flash Messages -->
+  <div class="container" style="padding-top:1rem;">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="alert alert-{{ cat }}" role="alert">
+            <span>{% if cat=='danger' %}⚠️{% elif cat=='success' %}✅{% elif cat=='info' %}ℹ️{% else %}💡{% endif %}</span>
+            <span>{{ msg }}</span>
+            <button class="close-btn" onclick="this.parentElement.remove()">✕</button>
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+  </div>
+
+  <!-- Page Content -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>🏥 <strong>MediNova AI</strong> &nbsp;|&nbsp; AI-Powered Healthcare Management &nbsp;|&nbsp;
+        <a href="{{ url_for('privacy') }}">Privacy Policy</a> &nbsp;|&nbsp;
+        <span style="color:var(--warning)">⚠ For educational/demo use only</span>
+      </p>
+      <p class="mt-1" style="font-size:0.78rem;">© 2026 MediNova AI. Built with ❤️ using Flask + Scikit-learn.</p>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

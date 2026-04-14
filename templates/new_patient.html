@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}New Patient Registration — MediNova AI{% endblock %}
+
+{% block content %}
+<div class="container page-wrapper">
+  <div class="section-header animate-in">
+    <div class="badge-chip" style="display:inline-flex;align-items:center;gap:0.4rem;background:rgba(26,115,232,0.1);color:var(--primary);padding:0.4rem 1rem;border-radius:99px;font-size:0.82rem;font-weight:600;margin-bottom:1rem;box-shadow:var(--neu-shadow-sm)">🩺 Patient Registration</div>
+    <h1>Welcome to MediNova AI</h1>
+    <p>Fill in your details below and our AI will analyse your symptoms to provide a diagnosis and personalized treatment plan.</p>
+  </div>
+
+  <div style="max-width:720px;margin:0 auto">
+    <form method="POST" action="{{ url_for('new_patient') }}" id="patientForm" class="animate-in">
+
+      <!-- Section: Personal Info -->
+      <div class="card mb-3">
+        <h3 style="margin-bottom:1.25rem">👤 Personal Information</h3>
+        <div class="grid-2">
+          <div class="form-group">
+            <label class="form-label" for="name">Full Name *</label>
+            <input type="text" id="name" name="name" class="form-control" placeholder="e.g. Arjun Sharma" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="phone">Phone Number *</label>
+            <input type="tel" id="phone" name="phone" class="form-control" placeholder="+91 98765 43210" required pattern="[0-9+\s\-]{7,15}">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="age">Age *</label>
+            <input type="number" id="age" name="age" class="form-control" placeholder="e.g. 28" min="1" max="120" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="gender">Gender *</label>
+            <select id="gender" name="gender" class="form-control" required>
+              <option value="" disabled selected>Select gender…</option>
+              <option>Male</option>
+              <option>Female</option>
+              <option>Other</option>
+              <option>Prefer not to say</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section: Symptoms -->
+      <div class="card mb-3">
+        <h3 style="margin-bottom:0.5rem">🤒 Symptoms</h3>
+        <p style="margin-bottom:1.25rem;font-size:0.88rem">Select all symptoms you are currently experiencing:</p>
+
+        <div class="check-grid">
+          {% set syms = [('fever','🌡️','Fever'),('cough','😷','Cough'),('headache','🤕','Headache'),('fatigue','😴','Fatigue')] %}
+          {% for name_val, icon, label in syms %}
+          <label class="check-item" id="label_{{ name_val }}">
+            <input type="checkbox" name="{{ name_val }}" value="1" onchange="toggleCheck(this)">
+            <div class="check-box" id="box_{{ name_val }}">✓</div>
+            <span>{{ icon }} {{ label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+
+        <div class="form-group mt-3">
+          <label class="form-label" for="duration">⏱️ Duration of Symptoms (days) *</label>
+          <input type="number" id="duration" name="duration" class="form-control" placeholder="e.g. 3" min="1" max="60" required>
+          <small style="color:var(--text-sub);font-size:0.8rem">How many days have you had these symptoms?</small>
+        </div>
+      </div>
+
+      <!-- Disclaimer -->
+      <div class="card-inset mb-3" style="font-size:0.82rem;color:var(--text-sub)">
+        ⚠️ <strong>Disclaimer:</strong> This AI diagnosis is for educational/demo purposes only. Please consult a licensed physician for medical decisions.
+      </div>
+
+      <!-- Submit -->
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%" id="submitBtn">
+        <span id="btnText">🤖 Analyse Symptoms & Get Diagnosis</span>
+        <span id="btnLoader" style="display:none">
+          <span class="loader" style="width:20px;height:20px;border-width:3px"></span> Analysing…
+        </span>
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function toggleCheck(input) {
+  const label = input.closest('.check-item');
+  label.classList.toggle('checked', input.checked);
+}
+
+document.getElementById('patientForm').addEventListener('submit', function(){
+  document.getElementById('btnText').style.display = 'none';
+  document.getElementById('btnLoader').style.display = 'flex';
+  document.getElementById('submitBtn').disabled = true;
+});
+
+// Restore check state if form is refreshed
+document.querySelectorAll('.check-item input[type=checkbox]').forEach(input => {
+  if(input.checked) input.closest('.check-item').classList.add('checked');
+});
+</script>
+{% endblock %}

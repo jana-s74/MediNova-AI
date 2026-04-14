@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — MediNova AI{% endblock %}
+
+{% block content %}
+<div class="login-wrapper">
+  <div style="position:relative;z-index:1;width:100%;max-width:420px">
+    <div class="login-card animate-in">
+      <div class="login-logo">
+        <div class="logo-icon">🔐</div>
+        <h2 style="margin-bottom:0.25rem">Admin Portal</h2>
+        <p style="font-size:0.88rem">MediNova AI Healthcare System</p>
+      </div>
+
+      <form method="POST" action="{{ url_for('login') }}" id="loginForm">
+        <div class="form-group">
+          <label class="form-label" for="username">👤 Username</label>
+          <input type="text" id="username" name="username" class="form-control"
+            placeholder="Enter admin username" required autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">🔑 Password</label>
+          <div style="position:relative">
+            <input type="password" id="password" name="password" class="form-control"
+              placeholder="Enter password" required autocomplete="current-password" style="padding-right:3rem">
+            <button type="button" id="togglePwd" style="position:absolute;right:0.85rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:1.1rem;color:var(--text-sub)" title="Show/Hide password">👁️</button>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;margin-top:0.5rem">
+          🚀 Sign In to Dashboard
+        </button>
+
+        <div style="text-align:center;margin-top:1.25rem">
+          <a href="{{ url_for('forgot_password') }}" style="font-size:0.85rem;color:var(--text-sub)">Forgot Password?</a>
+        </div>
+      </form>
+
+      <div class="divider"></div>
+      <div style="text-align:center">
+        <a href="{{ url_for('landing') }}" class="btn btn-sm" style="width:100%">← Back to Home</a>
+      </div>
+
+      <div class="card-inset mt-3" style="font-size:0.8rem;text-align:center;color:var(--text-sub)">
+        💡 Demo credentials: <strong>admin</strong> / <strong>admin123</strong>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById('togglePwd').addEventListener('click', function(){
+    const pwd = document.getElementById('password');
+    const isText = pwd.type === 'text';
+    pwd.type = isText ? 'password' : 'text';
+    this.textContent = isText ? '👁️' : '🙈';
+  });
+</script>
+{% endblock %}

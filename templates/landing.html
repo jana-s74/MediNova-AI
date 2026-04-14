@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}MediNova AI — Healthcare Management{% endblock %}
+
+{% block content %}
+<div class="container">
+  <section class="hero animate-in">
+    <div class="badge-chip">🤖 AI-Powered &nbsp;•&nbsp; Smart Diagnostics</div>
+    <h1>Your Health, <span>Intelligently Managed</span></h1>
+    <p class="hero-desc">MediNova AI combines cutting-edge machine learning with modern healthcare workflows — disease prediction, treatment planning, and analytics, all in one platform.</p>
+  </section>
+
+  <div class="landing-grid">
+    <!-- New Patient -->
+    <a href="{{ url_for('new_patient') }}" class="landing-card lc-blue animate-in" style="animation-delay:0.1s">
+      <div class="card-icon float-anim">🩺</div>
+      <h3>New Patient</h3>
+      <p>First visit? Register your details, describe your symptoms, and get an instant AI-powered diagnosis and 7-day treatment plan.</p>
+      <span class="btn btn-primary btn-sm mt-2" style="width:100%;justify-content:center">Get Started →</span>
+    </a>
+
+    <!-- Existing Patient -->
+    <a href="{{ url_for('existing_patient') }}" class="landing-card lc-green animate-in" style="animation-delay:0.2s">
+      <div class="card-icon float-anim" style="animation-delay:0.5s">🗂️</div>
+      <h3>Existing Patient</h3>
+      <p>Already registered? Access your diagnosis history, treatment plan, billing details, and download your full health report.</p>
+      <span class="btn btn-success btn-sm mt-2" style="width:100%;justify-content:center">View Records →</span>
+    </a>
+
+    <!-- Admin Login -->
+    <a href="{{ url_for('login') }}" class="landing-card lc-purple animate-in" style="animation-delay:0.3s">
+      <div class="card-icon float-anim" style="animation-delay:1s">🔐</div>
+      <h3>Admin Login</h3>
+      <p>Clinic administrators can access the dashboard, analytics, patient management, billing system, and system settings.</p>
+      <span class="btn btn-sm mt-2" style="width:100%;justify-content:center;background:rgba(103,58,183,0.12);color:#673ab7">Admin Portal →</span>
+    </a>
+  </div>
+
+  <!-- Feature highlights -->
+  <div class="mt-4 mb-4">
+    <h2 class="text-center mb-3">Why MediNova AI?</h2>
+    <p class="text-center" style="color:var(--text-sub);margin-bottom:2rem;font-size:0.92rem">Hover over each card to see how it works</p>
+
+    <style>
+      .feat-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.4rem;
+      }
+      .feat-card {
+        position: relative;
+        border-radius: 18px;
+        overflow: hidden;
+        background: var(--card-bg);
+        box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+        border: 1.5px solid rgba(0,0,0,0.06);
+        transition: transform 0.35s cubic-bezier(.22,.68,0,1.2), box-shadow 0.3s;
+        cursor: pointer;
+      }
+      .feat-card:hover {
+        transform: translateY(-10px) scale(1.025);
+        box-shadow: 0 16px 40px rgba(0,0,0,0.15);
+      }
+      .feat-card .feat-img {
+        width: 100%;
+        height: 160px;
+        object-fit: cover;
+        object-position: center;
+        display: block;
+        transition: transform 0.4s ease;
+      }
+      .feat-card:hover .feat-img {
+        transform: scale(1.06);
+      }
+      .feat-card-body {
+        padding: 1.1rem 1.2rem 1rem;
+      }
+      .feat-card-body h3 {
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 0.35rem;
+      }
+      .feat-card-body p {
+        font-size: 0.82rem;
+        color: var(--text-sub);
+        margin: 0;
+      }
+      /* Hover guidance overlay */
+      .feat-guidance {
+        position: absolute;
+        top: 0; left: 0; right: 0; bottom: 0;
+        background: linear-gradient(160deg, rgba(30,30,60,0.93) 60%, rgba(60,30,90,0.93));
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 1.4rem 1.5rem;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+        border-radius: 18px;
+      }
+      .feat-card:hover .feat-guidance { opacity: 1; }
+      .feat-guidance h4 {
+        font-size: 1rem;
+        font-weight: 700;
+        margin-bottom: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .feat-guidance ol {
+        padding-left: 1.2rem;
+        font-size: 0.82rem;
+        line-height: 1.7;
+        margin: 0;
+      }
+      .feat-guidance ol li { margin-bottom: 0.2rem; }
+      .feat-accent { height: 4px; width: 100%; }
+    </style>
+
+    <div class="feat-grid">
+
+      <!-- AI Diagnosis -->
+      <div class="feat-card animate-in">
+        <div class="feat-accent" style="background:linear-gradient(90deg,#4f8ef7,#a78bfa)"></div>
+        <img src="{{ url_for('static', filename='img/feat_diagnosis.png') }}" alt="AI Diagnosis" class="feat-img">
+        <div class="feat-card-body">
+          <h3>🧠 AI Diagnosis</h3>
+          <p>Random Forest ML model predicts disease from symptoms with confidence scoring.</p>
+        </div>
+        <div class="feat-guidance">
+          <h4>🧠 How AI Diagnosis Works</h4>
+          <ol>
+            <li>Fill in your symptoms (fever, cough, etc.)</li>
+            <li>Enter body temperature &amp; duration</li>
+            <li>AI model analyses 12 features instantly</li>
+            <li>Get predicted disease with confidence %</li>
+            <li>View probability across all 7 diseases</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Treatment Plans -->
+      <div class="feat-card animate-in" style="animation-delay:0.05s">
+        <div class="feat-accent" style="background:linear-gradient(90deg,#34d399,#6ee7b7)"></div>
+        <img src="{{ url_for('static', filename='img/feat_treatment.png') }}" alt="Treatment Plans" class="feat-img">
+        <div class="feat-card-body">
+          <h3>📋 Treatment Plans</h3>
+          <p>Personalized 7-day day-by-day treatment plans tailored to each diagnosis.</p>
+        </div>
+        <div class="feat-guidance">
+          <h4>📋 Your Treatment Plan</h4>
+          <ol>
+            <li>Diagnosis automatically maps to treatment</li>
+            <li>Day-by-day plan — from Day 1 to Day 7</li>
+            <li>Medication, rest, diet guidance included</li>
+            <li>Follow-up reminders for High-risk cases</li>
+            <li>All included in the downloadable PDF</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Analytics -->
+      <div class="feat-card animate-in" style="animation-delay:0.1s">
+        <div class="feat-accent" style="background:linear-gradient(90deg,#818cf8,#c084fc)"></div>
+        <img src="{{ url_for('static', filename='img/feat_analytics.png') }}" alt="Analytics" class="feat-img">
+        <div class="feat-card-body">
+          <h3>📊 Analytics</h3>
+          <p>Real-time revenue charts and patient statistics for clinic administrators.</p>
+        </div>
+        <div class="feat-guidance">
+          <h4>📊 Analytics Dashboard</h4>
+          <ol>
+            <li>Login as Admin to access analytics</li>
+            <li>View daily / weekly / monthly revenue</li>
+            <li>Disease distribution pie chart</li>
+            <li>High-risk patient alerts</li>
+            <li>Filter by date, disease, payment status</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Billing -->
+      <div class="feat-card animate-in" style="animation-delay:0.15s">
+        <div class="feat-accent" style="background:linear-gradient(90deg,#fbbf24,#f59e0b)"></div>
+        <img src="{{ url_for('static', filename='img/feat_billing.png') }}" alt="Billing" class="feat-img">
+        <div class="feat-card-body">
+          <h3>💊 Billing</h3>
+          <p>Automated billing with configurable consultation and medicine fees.</p>
+        </div>
+        <div class="feat-guidance">
+          <h4>💊 Billing &amp; Payment</h4>
+          <ol>
+            <li>Bill auto-calculated from diagnosis</li>
+            <li>Pay via UPI QR or Cash</li>
+            <li>Enter UTR / Transaction ID for QR</li>
+            <li>Admin verifies QR payments</li>
+            <li>Share bill via WhatsApp instantly</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- PDF Reports -->
+      <div class="feat-card animate-in" style="animation-delay:0.2s">
+        <div class="feat-accent" style="background:linear-gradient(90deg,#f87171,#fb923c)"></div>
+        <img src="{{ url_for('static', filename='img/feat_pdf.png') }}" alt="PDF Reports" class="feat-img">
+        <div class="feat-card-body">
+          <h3>📄 PDF Reports</h3>
+          <p>Download comprehensive patient reports generated with ReportLab.</p>
+        </div>
+        <div class="feat-guidance">
+          <h4>📄 Generating Your Report</h4>
+          <ol>
+            <li>Complete registration &amp; payment</li>
+            <li>Click "Download PDF" button</li>
+            <li>Includes diagnosis + treatment plan</li>
+            <li>Billing summary with QR code</li>
+            <li>Share directly via WhatsApp link</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- Secure -->
+      <div class="feat-card animate-in" style="animation-delay:0.25s">
+        <div class="feat-accent" style="background:linear-gradient(90deg,#10b981,#0ea5e9)"></div>
+        <img src="{{ url_for('static', filename='img/feat_secure.png') }}" alt="Secure" class="feat-img">
+        <div class="feat-card-body">
+          <h3>🔒 Secure</h3>
+          <p>Admin access protected with Werkzeug-hashed passwords and session auth.</p>
+        </div>
+        <div class="feat-guidance">
+          <h4>🔒 Security Features</h4>
+          <ol>
+            <li>Phone numbers hashed with SHA-256</li>
+            <li>UPI IDs encrypted with Fernet AES</li>
+            <li>Admin password — Werkzeug bcrypt</li>
+            <li>Raw data never stored on disk</li>
+            <li>QR generated server-side only</li>
+          </ol>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+{% endblock %}

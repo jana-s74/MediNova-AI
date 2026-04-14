@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}404 — Page Not Found — MediNova AI{% endblock %}
+{% block content %}
+<div style="min-height:60vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:3rem">
+  <div class="animate-in">
+    <div style="font-size:5rem;margin-bottom:1rem" class="float-anim">🏥</div>
+    <h1 style="font-size:4rem;color:var(--primary)">404</h1>
+    <h2 style="margin-bottom:1rem">Page Not Found</h2>
+    <p style="margin-bottom:2rem">The page you are looking for doesn't exist or the patient record was not found.</p>
+    <a href="{{ url_for('landing') }}" class="btn btn-primary">🏠 Go Home</a>
+    <a href="{{ url_for('existing_patient') }}" class="btn btn-sm mt-2" style="margin-left:1rem">🔍 Search Records</a>
+  </div>
+</div>
+{% endblock %}

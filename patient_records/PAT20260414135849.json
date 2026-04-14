@@ -1,0 +1,56 @@
+{
+  "reg_id": "PAT20260414135849",
+  "name": "MENAGA",
+  "age": "24",
+  "gender": "Female",
+  "phone_hash": "SHA256:7e908933beef71e69cafdde5e80a09f4c794159a77b90f17609cfe2df6acf343",
+  "phone_masked": "887*****50",
+  "fever": 0,
+  "cough": 0,
+  "headache": 1,
+  "fatigue": 0,
+  "duration": 1,
+  "disease": "Migraine",
+  "confidence": 100.0,
+  "risk": "Low",
+  "status": "Stable",
+  "explanation": "Intense headache without significant fever or cough points to a migraine episode.",
+  "treatment": [
+    "Day 1: Dark quiet room. Sumatriptan (if prescribed) at onset.",
+    "Day 2: Cold/hot compress on forehead. Avoid triggers (light, noise).",
+    "Day 3: Magnesium supplement. Caffeine (small amount) may help.",
+    "Day 4: Stay hydrated. Skip screen time. Rest eyes.",
+    "Day 5: Identify and log triggers in a diary.",
+    "Day 6: Regular sleep schedule. Light yoga/stretching.",
+    "Day 7: Neurologist consult if episodes > 4/month."
+  ],
+  "all_diseases": {
+    "COVID-19": 0.0,
+    "Common Cold": 0.0,
+    "Dengue": 0.0,
+    "Flu": 0.0,
+    "Malaria": 0.0,
+    "Migraine": 100.0,
+    "Typhoid": 0.0
+  },
+  "billing": {
+    "consultation_fee": 500.0,
+    "medicine_cost": 250.0,
+    "total": 750.0
+  },
+  "payment": {
+    "status": "Pending",
+    "badge_class": "badge-danger",
+    "badge_emoji": "\ud83d\udd34",
+    "amount_paid": 0.0,
+    "change": 0.0,
+    "remaining": 750.0,
+    "balance": -750.0,
+    "method": "Pending",
+    "qr_b64": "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",
+    "transaction_id": ""
+  },
+  "visit_date": "14-04-2026",
+  "visit_time": "01:58 PM",
+  "timestamp": "2026-04-14T13:58:49.468005+05:30"
+}
